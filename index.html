@@ -304,11 +304,15 @@ function moduleView(m){
   app.innerHTML=`<section class="mhead" style="--c:${cc(m.cat)}"><div class="hero-in"><button class="link" id="back">← Todas las unidades</button>
   <div class="kick">Unidad ${i+1} de ${MODULES.length} · ${esc(m.cat)}${p?` · mejor nota ${Math.round(p.best/p.total*100)}%`:''}</div><h2>${esc(m.title)}</h2><p>${esc(m.desc)}</p></div></section>
   <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${l}</button>`).join('')}</div>${body}
-  <div class="row" style="margin-top:30px">${i>0?`<button data-go="${MODULES[i-1].id}">← Anterior</button>`:''}${i<MODULES.length-1?`<button data-go="${MODULES[i+1].id}">Siguiente →</button>`:''}</div>`;
+  <div class="row" style="margin-top:30px">${(()=>{const ti=tabs.findIndex(([k])=>k===tab),pv=tabs[ti-1],nx=tabs[ti+1];
+    const prev=pv?`<button data-tabnav="${pv[0]}">← ${pv[1]}</button>`:(i>0?`<button data-go="${MODULES[i-1].id}">← Unidad anterior</button>`:'');
+    const next=nx?`<button class="pri" data-tabnav="${nx[0]}">${nx[1]} →</button>`:(i<MODULES.length-1?`<button class="pri" data-go="${MODULES[i+1].id}">Siguiente unidad →</button>`:'');
+    return prev+next})()}</div>`;
   document.getElementById('back').onclick=()=>{location.hash='inicio'};
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stopMic();stopAll();tab=b.dataset.tab;moduleView(m)});
   if(tab==='hablar')hablarWire(m);if(tab==='escribir')escribirWire(m);
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+  app.querySelectorAll('[data-tabnav]').forEach(b=>b.onclick=()=>{stopMic();stopAll();tab=b.dataset.tabnav;moduleView(m);window.scrollTo({top:0})});
   const paras=[...app.querySelectorAll('.read p')];const mark=i=>paras.forEach((p,k)=>p.classList.toggle('now',k===i));
   const L=document.getElementById('listen');if(L)L.onclick=()=>speak(m.reading,L,{onPart:mark});
   paras.forEach((p,k)=>p.onclick=()=>speak(m.reading.slice(k),L,{onPart:i=>mark(i<0?-1:i+k)}));
